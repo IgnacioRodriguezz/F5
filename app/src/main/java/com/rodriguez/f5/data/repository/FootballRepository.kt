@@ -1,5 +1,6 @@
 package com.rodriguez.f5.data.repository
 
+import android.util.Log
 import com.rodriguez.f5.data.local.dao.FavoriteDao
 import com.rodriguez.f5.data.local.dao.MatchDao
 import com.rodriguez.f5.data.local.dao.PlayerDao
@@ -73,6 +74,7 @@ class FootballRepository(
             syncMetaDao.markUpdated(key)
             RepositoryResult.Fresh(groups)
         } catch (error: Exception) {
+            Log.w("F5Repo", "fallo la lectura remota", error)
             // Stale data beats an error screen when there is something to show.
             if (cached.isNotEmpty()) {
                 RepositoryResult.Cached(cached, syncMetaDao.lastUpdated(key) ?: 0L)
@@ -173,6 +175,7 @@ class FootballRepository(
             syncMetaDao.markUpdated(key)
             RepositoryResult.Fresh(players)
         } catch (error: Exception) {
+            Log.w("F5Repo", "fallo la lectura remota", error)
             if (cached.isNotEmpty()) {
                 RepositoryResult.Cached(cached, syncMetaDao.lastUpdated(key) ?: 0L)
             } else {

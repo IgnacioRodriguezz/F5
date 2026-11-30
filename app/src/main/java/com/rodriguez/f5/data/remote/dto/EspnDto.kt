@@ -1,5 +1,6 @@
 package com.rodriguez.f5.data.remote.dto
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
 /*
@@ -115,7 +116,10 @@ data class AthleteDto(
     @SerializedName("age") val age: Int?,
     @SerializedName("position") val position: PositionDto?,
     @SerializedName("citizenship") val citizenship: String?,
-    @SerializedName("headshot") val headshot: HeadshotDto?
+    // ESPN sends this as an object for some players and as a plain URL
+    // string for others, so it is read as a raw element and resolved in the
+    // mapper. Declaring it as an object makes the whole team fail to parse.
+    @SerializedName("headshot") val headshot: JsonElement?
 )
 
 data class PositionDto(
@@ -123,4 +127,4 @@ data class PositionDto(
     @SerializedName("displayName") val displayName: String?
 )
 
-data class HeadshotDto(@SerializedName("href") val href: String?)
+

@@ -1,5 +1,6 @@
 package com.rodriguez.f5.data.remote
 
+import com.google.gson.JsonElement
 import com.rodriguez.f5.data.remote.dto.AthleteDto
 import com.rodriguez.f5.data.remote.dto.EventDto
 import com.rodriguez.f5.data.remote.dto.StandingsEntryDto
@@ -136,6 +137,14 @@ object EspnMapper {
     fun toPlayers(athletes: List<AthleteDto>?, teamId: String): List<Player> =
         athletes.orEmpty().mapNotNull { it.toPlayer(teamId) }
 
+    /** Accepts both shapes ESPN uses for a player photograph. */
+    private fun headshotUrl(element: JsonElement?): String? = when {
+        element == null || element.isJsonNull -> null
+        element.isJsonPrimitive -> element.asString
+        element.isJsonObject -> element.asJsonObject.get("href")?.asString
+        else -> null
+    }
+
     private fun AthleteDto.toPlayer(teamId: String): Player? {
         val playerId = id ?: return null
         val playerName = displayName ?: return null
@@ -147,7 +156,7 @@ object EspnMapper {
             shirtNumber = jersey?.toIntOrNull(),
             age = age,
             nationality = citizenship,
-            photoUrl = headshot?.href
+            photoUrl = headshotUrl(headshot)
         )
     }
 }
