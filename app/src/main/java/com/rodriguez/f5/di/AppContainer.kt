@@ -15,7 +15,7 @@ class AppContainer(context: Context) {
     private val databaseHelper = FootballDatabaseHelper.getInstance(context)
 
     private val standingDao = StandingDao(databaseHelper)
-    val teamDao = TeamDao(databaseHelper)
+    private val teamDao = TeamDao(databaseHelper)
     private val matchDao = MatchDao(databaseHelper)
     private val playerDao = PlayerDao(databaseHelper)
     private val favoriteDao = FavoriteDao(databaseHelper)
@@ -25,6 +25,7 @@ class AppContainer(context: Context) {
         FootballRepository(
             api = NetworkModule.apiService,
             standingDao = standingDao,
+            teamDao = teamDao,
             matchDao = matchDao,
             playerDao = playerDao,
             favoriteDao = favoriteDao,

@@ -6,6 +6,7 @@ import com.rodriguez.f5.data.local.dao.MatchDao
 import com.rodriguez.f5.data.local.dao.PlayerDao
 import com.rodriguez.f5.data.local.dao.StandingDao
 import com.rodriguez.f5.data.local.dao.SyncMetaDao
+import com.rodriguez.f5.data.local.dao.TeamDao
 import com.rodriguez.f5.data.remote.EspnApiService
 import com.rodriguez.f5.data.remote.EspnMapper
 import com.rodriguez.f5.domain.catalog.CompetitionCatalog
@@ -31,6 +32,7 @@ sealed interface RepositoryResult<out T> {
 class FootballRepository(
     private val api: EspnApiService,
     private val standingDao: StandingDao,
+    private val teamDao: TeamDao,
     private val matchDao: MatchDao,
     private val playerDao: PlayerDao,
     private val favoriteDao: FavoriteDao,
@@ -150,6 +152,8 @@ class FootballRepository(
             }
         }
     }
+
+    suspend fun searchTeams(query: String): List<Team> = withContext(io) { teamDao.search(query) }
 
     suspend fun isFavorite(teamId: String): Boolean = withContext(io) { favoriteDao.isFavorite(teamId) }
 

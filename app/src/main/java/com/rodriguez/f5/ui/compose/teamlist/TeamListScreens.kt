@@ -25,18 +25,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.rodriguez.f5.F5Application
-import com.rodriguez.f5.data.local.dao.TeamDao
 import com.rodriguez.f5.data.repository.FootballRepository
 import com.rodriguez.f5.domain.model.Team
 import com.rodriguez.f5.ui.compose.components.CrestSize
 import com.rodriguez.f5.ui.compose.components.EmptyState
 import com.rodriguez.f5.ui.compose.components.TeamCrest
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 fun TeamRow(team: Team, onClick: (Team) -> Unit) {
@@ -86,7 +83,7 @@ fun FavoritesRoute(viewModel: FavoritesViewModel, onTeamClick: (Team) -> Unit) {
 }
 
 class SearchViewModel(application: Application) : AndroidViewModel(application) {
-    private val teamDao = (application as F5Application).container.teamDao
+    private val repository = (application as F5Application).container.footballRepository
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -97,7 +94,7 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     fun onQueryChange(text: String) {
         _query.value = text
         viewModelScope.launch {
-            _results.value = withContext(Dispatchers.IO) { teamDao.search(text) }
+            _results.value = repository.searchTeams(text)
         }
     }
 }
