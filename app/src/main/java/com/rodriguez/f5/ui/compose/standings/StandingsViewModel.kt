@@ -2,8 +2,6 @@ package com.rodriguez.f5.ui.compose.standings
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.repository.RepositoryResult
@@ -11,6 +9,9 @@ import com.rodriguez.f5.domain.catalog.CompetitionCatalog
 import com.rodriguez.f5.domain.model.Competition
 import com.rodriguez.f5.domain.model.StandingGroup
 import com.rodriguez.f5.ui.common.UiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -22,25 +23,26 @@ data class StandingsUi(
 
 /**
  * AndroidViewModel because the repository needs the application context to
- * reach the database: ViewModel(application) -> Repository(context) -> Helper.
+ * reach the database. The state is exposed as StateFlow, which is what the
+ * Compose class replaced LiveData with.
  */
 class StandingsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository =
         (application as F5Application).container.footballRepository
 
-    private val _competition = MutableLiveData(CompetitionCatalog.default)
-    val competition: LiveData<Competition> = _competition
+    private val _competition = MutableStateFlow(CompetitionCatalog.default)
+    val competition: StateFlow<Competition> = _competition.asStateFlow()
 
-    private val _state = MutableLiveData<UiState<StandingsUi>>(UiState.Loading)
-    val state: LiveData<UiState<StandingsUi>> = _state
+    private val _state = MutableStateFlow<UiState<StandingsUi>>(UiState.Loading)
+    val state: StateFlow<UiState<StandingsUi>> = _state.asStateFlow()
 
     init {
         loadStandings()
     }
 
     fun selectCompetition(competition: Competition) {
-        if (competition.slug == _competition.value?.slug) return
+        if (competition.slug == _competition.value.slug) return
         _competition.value = competition
         loadStandings()
     }
@@ -48,7 +50,7 @@ class StandingsViewModel(application: Application) : AndroidViewModel(applicatio
     fun retry() = loadStandings(forceRefresh = true)
 
     private fun loadStandings(forceRefresh: Boolean = false) {
-        val current = _competition.value ?: CompetitionCatalog.default
+        val current = _competition.value
         _state.value = UiState.Loading
 
         viewModelScope.launch {

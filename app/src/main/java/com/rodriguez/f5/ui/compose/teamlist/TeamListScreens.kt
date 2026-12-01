@@ -21,10 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.app.Application
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.local.dao.TeamDao
@@ -34,6 +32,9 @@ import com.rodriguez.f5.ui.compose.components.CrestSize
 import com.rodriguez.f5.ui.compose.components.EmptyState
 import com.rodriguez.f5.ui.compose.components.TeamCrest
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -65,8 +66,8 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val repository = (application as F5Application).container.footballRepository
 
-    private val _teams = MutableLiveData<List<Team>>(emptyList())
-    val teams: LiveData<List<Team>> = _teams
+    private val _teams = MutableStateFlow<List<Team>>(emptyList())
+    val teams: StateFlow<List<Team>> = _teams.asStateFlow()
 
     fun refresh() {
         viewModelScope.launch { _teams.value = repository.getFavoriteTeams() }
@@ -75,7 +76,7 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
 
 @Composable
 fun FavoritesRoute(viewModel: FavoritesViewModel, onTeamClick: (Team) -> Unit) {
-    val teams by viewModel.teams.observeAsState(emptyList())
+    val teams by viewModel.teams.collectAsState()
 
     if (teams.isEmpty()) {
         EmptyState(
@@ -94,11 +95,11 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     private val teamDao = (application as F5Application).container.teamDao
 
-    private val _query = MutableLiveData("")
-    val query: LiveData<String> = _query
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
 
-    private val _results = MutableLiveData<List<Team>>(emptyList())
-    val results: LiveData<List<Team>> = _results
+    private val _results = MutableStateFlow<List<Team>>(emptyList())
+    val results: StateFlow<List<Team>> = _results.asStateFlow()
 
     /** Searches what is already cached, so it answers instantly and offline. */
     fun onQueryChange(text: String) {
@@ -112,8 +113,8 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
 @Composable
 fun SearchRoute(viewModel: SearchViewModel, onTeamClick: (Team) -> Unit) {
-    val query by viewModel.query.observeAsState("")
-    val results by viewModel.results.observeAsState(emptyList())
+    val query by viewModel.query.collectAsState()
+    val results by viewModel.results.collectAsState()
 
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(

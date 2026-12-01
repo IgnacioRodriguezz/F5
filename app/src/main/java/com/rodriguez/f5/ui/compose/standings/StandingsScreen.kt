@@ -42,7 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.collectAsState
 import com.rodriguez.f5.domain.catalog.CompetitionCatalog
 import com.rodriguez.f5.domain.model.Competition
 import com.rodriguez.f5.domain.model.QualificationZone
@@ -72,8 +72,8 @@ fun StandingsRoute(
     onTeamClick: (Team) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val state by viewModel.state.observeAsState(UiState.Loading)
-    val competition by viewModel.competition.observeAsState(com.rodriguez.f5.domain.catalog.CompetitionCatalog.default)
+    val state by viewModel.state.collectAsState()
+    val competition by viewModel.competition.collectAsState()
 
     StandingsScreen(
         state = state,

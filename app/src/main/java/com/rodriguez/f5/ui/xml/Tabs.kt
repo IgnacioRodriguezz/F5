@@ -3,7 +3,7 @@ package com.rodriguez.f5.ui.xml
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,7 +55,7 @@ class CompetitionsFragment : ComposeFragment() {
 
     @Composable
     override fun Content() {
-        val competition by viewModel.competition.observeAsState(CompetitionCatalog.default)
+        val competition by viewModel.competition.collectAsState()
         WithTeamDetail(slug = competition.slug) { onTeamClick ->
             StandingsRoute(viewModel = viewModel, onTeamClick = onTeamClick)
         }

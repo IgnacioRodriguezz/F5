@@ -2,9 +2,10 @@ package com.rodriguez.f5.ui.xml.today
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.repository.FootballRepository
 import com.rodriguez.f5.data.repository.RepositoryResult
@@ -26,11 +27,11 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private val _selectedDay = MutableLiveData(FootballRepository.startOfDay(System.currentTimeMillis()))
-    val selectedDay: LiveData<Long> = _selectedDay
+    private val _selectedDay = MutableStateFlow(FootballRepository.startOfDay(System.currentTimeMillis()))
+    val selectedDay: StateFlow<Long> = _selectedDay.asStateFlow()
 
-    private val _state = MutableLiveData<UiState<List<TodayItem>>>(UiState.Loading)
-    val state: LiveData<UiState<List<TodayItem>>> = _state
+    private val _state = MutableStateFlow<UiState<List<TodayItem>>>(UiState.Loading)
+    val state: StateFlow<UiState<List<TodayItem>>> = _state.asStateFlow()
 
     init {
         load()

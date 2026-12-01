@@ -38,7 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.collectAsState
 import com.rodriguez.f5.domain.model.Player
 import com.rodriguez.f5.domain.model.PositionGroup
 import com.rodriguez.f5.domain.model.Team
@@ -56,7 +56,7 @@ fun TeamDetailRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state by viewModel.state.observeAsState(UiState.Loading)
+    val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
     TeamDetailScreen(

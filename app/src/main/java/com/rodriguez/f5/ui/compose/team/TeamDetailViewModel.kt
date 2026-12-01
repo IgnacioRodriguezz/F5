@@ -2,8 +2,6 @@ package com.rodriguez.f5.ui.compose.team
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.repository.RepositoryResult
@@ -11,6 +9,9 @@ import com.rodriguez.f5.domain.model.Player
 import com.rodriguez.f5.domain.model.PositionGroup
 import com.rodriguez.f5.domain.model.Team
 import com.rodriguez.f5.ui.common.UiState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -28,8 +29,8 @@ class TeamDetailViewModel(application: Application) : AndroidViewModel(applicati
     private val repository =
         (application as F5Application).container.footballRepository
 
-    private val _state = MutableLiveData<UiState<TeamDetailUi>>(UiState.Loading)
-    val state: LiveData<UiState<TeamDetailUi>> = _state
+    private val _state = MutableStateFlow<UiState<TeamDetailUi>>(UiState.Loading)
+    val state: StateFlow<UiState<TeamDetailUi>> = _state.asStateFlow()
 
     private var competitionSlug: String = ""
     private var team: Team? = null
