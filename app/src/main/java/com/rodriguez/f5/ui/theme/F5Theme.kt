@@ -45,13 +45,6 @@ private val DarkColorScheme = darkColorScheme(
     outline = DarkOutline
 )
 
-/**
- * Typography.
- *
- * Condensed carries the display roles, where the narrow width is what lets a
- * scoreline or a long club name fit in one line. Sans carries everything a
- * person actually reads at small size.
- */
 private val F5Typography = Typography(
     displayLarge = TextStyle(fontFamily = Condensed, fontSize = 40.sp, fontWeight = FontWeight.Bold),
     displayMedium = TextStyle(fontFamily = Condensed, fontSize = 52.sp, fontWeight = FontWeight.Bold),
@@ -84,7 +77,6 @@ fun F5Theme(
     }
 }
 
-/** Access point for the colours Material has no slot for. */
 object F5Theme {
     val colors: F5Colors
         @Composable

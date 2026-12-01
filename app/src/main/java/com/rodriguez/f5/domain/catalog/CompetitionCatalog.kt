@@ -5,18 +5,7 @@ import com.rodriguez.f5.domain.model.QualificationZone
 import com.rodriguez.f5.domain.model.Region
 import com.rodriguez.f5.domain.model.ZoneKind
 
-/**
- * The competitions the app offers.
- *
- * Every one of them is read through the same endpoints with a different slug,
- * so this list is the only place that has to change to add or remove a
- * tournament. No screen, model or query knows which competitions exist.
- *
- * Qualification zones are editorial data, not something the API returns, and
- * they change between seasons: review them before each delivery.
- */
 object CompetitionCatalog {
-
     private fun qualifies(from: Int, to: Int, label: String) =
         QualificationZone(from, to, label, ZoneKind.QUALIFIES)
 
@@ -27,8 +16,6 @@ object CompetitionCatalog {
         QualificationZone(from, to, label, ZoneKind.RELEGATED)
 
     val all: List<Competition> = listOf(
-
-        // ---- Argentina ----
         Competition(
             slug = "arg.1",
             name = "Liga Profesional",
@@ -65,7 +52,6 @@ object CompetitionCatalog {
             hasStandings = false
         ),
 
-        // ---- Conmebol ----
         Competition(
             slug = "conmebol.libertadores",
             name = "Copa Libertadores",
@@ -95,7 +81,6 @@ object CompetitionCatalog {
             hasStandings = false
         ),
 
-        // ---- Europa ----
         Competition(
             slug = "eng.1",
             name = "Premier League",
@@ -181,6 +166,5 @@ object CompetitionCatalog {
 
     fun bySlug(slug: String): Competition? = all.firstOrNull { it.slug == slug }
 
-    /** Opened first when the app starts. */
     val default: Competition = all.first()
 }

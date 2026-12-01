@@ -60,12 +60,6 @@ import com.rodriguez.f5.ui.compose.components.StandingHeaderRow
 import com.rodriguez.f5.ui.compose.components.StandingRowItem
 import com.rodriguez.f5.ui.theme.F5Theme
 
-/**
- * Connects the screen to its ViewModel.
- *
- * Everything stateful lives here; the screen below is a pure function of its
- * arguments, which is what makes it previewable and testable.
- */
 @Composable
 fun StandingsRoute(
     viewModel: StandingsViewModel,
@@ -134,12 +128,6 @@ fun StandingsScreen(
     }
 }
 
-/**
- * Menu with the fifteen competitions, grouped by region.
- *
- * It reads the catalog directly: adding a tournament there makes it appear
- * here with no change to this screen.
- */
 @Composable
 private fun CompetitionMenu(
     expanded: Boolean,
@@ -223,7 +211,6 @@ private fun GroupHeader(name: String) {
     }
 }
 
-/** Explains what each position colour means in this competition. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ZoneLegend(zones: List<QualificationZone>) {
@@ -259,8 +246,6 @@ private fun colorForLegend(zone: QualificationZone) = when (zone.kind) {
     ZoneKind.RELEGATED -> F5Theme.colors.zoneRelegated
     ZoneKind.ELIMINATED -> F5Theme.colors.zoneNeutral
 }
-
-// ---- previews ----
 
 @Preview(name = "Con datos", showBackground = true, heightDp = 560)
 @Preview(name = "Oscuro", showBackground = true, heightDp = 560, uiMode = Configuration.UI_MODE_NIGHT_YES)

@@ -20,14 +20,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * Matches of the day, grouped by competition.
- *
- * This is the screen built with traditional XML views and a RecyclerView, as
- * the assignment requires. Everything else in the app is Compose.
- */
 class TodayFragment : Fragment() {
-
     private val SPANISH = Locale("es", "AR")
 
     private var _binding: FragmentTodayBinding? = null
@@ -49,7 +42,7 @@ class TodayFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = TodayAdapter { /* match detail comes next */ }
+        adapter = TodayAdapter {  }
         binding.matchList.layoutManager = LinearLayoutManager(requireContext())
         binding.matchList.adapter = adapter
 
@@ -57,8 +50,6 @@ class TodayFragment : Fragment() {
 
         binding.retryButton.setOnClickListener { viewModel.retry() }
 
-        // repeatOnLifecycle ties the collection to the fragment view lifecycle,
-        // so it stops while the tab is not visible and starts again on return.
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.selectedDay.collect(::renderSelectedDay) }
@@ -88,7 +79,6 @@ class TodayFragment : Fragment() {
         binding.matchList.isVisible = false
     }
 
-    /** Builds the five day chips once; only their selected state changes later. */
     private fun buildDayStrip() {
         val inflater = LayoutInflater.from(requireContext())
         val weekday = SimpleDateFormat("EEE", SPANISH)
@@ -111,8 +101,6 @@ class TodayFragment : Fragment() {
             .format(Date(day))
             .replaceFirstChar { it.uppercase() }
 
-        // The chip colours come from a selector, so flipping isSelected is
-        // enough: no colours are set from code.
         for (index in 0 until binding.dayStrip.childCount) {
             val chip = binding.dayStrip.getChildAt(index)
             val isSelected = chip.tag == day
@@ -127,7 +115,6 @@ class TodayFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        // The binding holds the view tree; keeping it past onDestroyView leaks it.
         binding.matchList.adapter = null
         _binding = null
         super.onDestroyView()

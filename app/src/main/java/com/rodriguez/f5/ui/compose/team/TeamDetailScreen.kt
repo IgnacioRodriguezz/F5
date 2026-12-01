@@ -198,12 +198,6 @@ private fun TeamHeader(team: Team) {
     }
 }
 
-/**
- * Squad row.
- *
- * The data source has no photographs for players of the Argentine leagues,
- * so the shirt number carries the visual weight instead of a portrait.
- */
 @Composable
 private fun PlayerRow(player: Player) {
     Row(

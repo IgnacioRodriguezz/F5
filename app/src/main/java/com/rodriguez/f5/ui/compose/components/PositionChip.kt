@@ -24,16 +24,6 @@ import com.rodriguez.f5.domain.model.QualificationZone
 import com.rodriguez.f5.domain.model.ZoneKind
 import com.rodriguez.f5.ui.theme.F5Theme
 
-/**
- * Table position, marked by the qualification zone it falls into.
- *
- * Colour alone would exclude a colour blind reader, so every zone also has
- * its own shape: a circle qualifies, a hexagon is a play-off, a square is
- * relegation, and a bare number means nothing in particular.
- *
- * The component knows nothing about any competition: it receives the zone as
- * data and resolves both colour and shape from its kind.
- */
 @Composable
 fun PositionChip(
     position: Int,
@@ -66,13 +56,12 @@ fun PositionChip(
         Text(
             text = position.toString(),
             style = MaterialTheme.typography.labelSmall,
-            // Every brand fill is light, so text on top of one is always ink.
+
             color = if (fill != null) colors.onBrand else colors.textTertiary
         )
     }
 }
 
-/** Flat topped hexagon, the mark used for play-off places. */
 private val HexagonShape = androidx.compose.foundation.shape.GenericShape { size, _ ->
     val w = size.width
     val h = size.height

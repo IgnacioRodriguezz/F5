@@ -7,14 +7,7 @@ import com.rodriguez.f5.data.local.FootballDatabaseHelper.Team
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 import com.rodriguez.f5.domain.model.Team as DomainTeam
 
-/**
- * The user's saved teams.
- *
- * This is the only table that is not a cache: it holds data the user created
- * and it survives a database upgrade.
- */
 class FavoriteDao(private val helper: FootballDatabaseHelper) {
-
     fun isFavorite(teamId: String): Boolean {
         helper.readableDatabase.rawQuery(
             "SELECT 1 FROM ${Favorite.TABLE} WHERE ${Favorite.ENTITY_TYPE} = ? AND ${Favorite.ENTITY_ID} = ?",
@@ -22,7 +15,6 @@ class FavoriteDao(private val helper: FootballDatabaseHelper) {
         ).use { return it.moveToFirst() }
     }
 
-    /** Adds or removes the team and returns whether it is a favourite now. */
     fun toggle(teamId: String): Boolean {
         val db = helper.writableDatabase
         return if (isFavorite(teamId)) {

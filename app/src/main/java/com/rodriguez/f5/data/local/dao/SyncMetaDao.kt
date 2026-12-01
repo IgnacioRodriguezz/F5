@@ -5,12 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import com.rodriguez.f5.data.local.FootballDatabaseHelper.SyncMeta
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 
-/**
- * Remembers when each piece of cached data was last downloaded, which is what
- * lets the repository decide between reading locally and hitting the network.
- */
 class SyncMetaDao(private val helper: FootballDatabaseHelper) {
-
     fun lastUpdated(key: String): Long? {
         helper.readableDatabase.rawQuery(
             "SELECT ${SyncMeta.LAST_UPDATED} FROM ${SyncMeta.TABLE} WHERE ${SyncMeta.KEY} = ?",

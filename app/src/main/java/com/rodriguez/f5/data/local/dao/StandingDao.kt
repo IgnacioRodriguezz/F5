@@ -8,14 +8,7 @@ import com.rodriguez.f5.domain.model.StandingGroup
 import com.rodriguez.f5.domain.model.StandingRow
 import com.rodriguez.f5.domain.model.Team as DomainTeam
 
-/**
- * Reads and writes league tables.
- *
- * Rows are stored flat and rebuilt into groups on read, which keeps the schema
- * simple while the domain keeps its list-of-groups shape.
- */
 class StandingDao(private val helper: FootballDatabaseHelper) {
-
     fun replaceForCompetition(competitionSlug: String, groups: List<StandingGroup>) {
         val db = helper.writableDatabase
         db.beginTransaction()

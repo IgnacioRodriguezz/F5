@@ -9,9 +9,7 @@ import com.rodriguez.f5.domain.model.MatchStatus
 import com.rodriguez.f5.domain.model.Team as DomainTeam
 import com.rodriguez.f5.domain.model.Match as DomainMatch
 
-/** Reads and writes fixtures, joining each one with both teams. */
 class MatchDao(private val helper: FootballDatabaseHelper) {
-
     fun replaceForDay(competitionSlug: String, dayStart: Long, dayEnd: Long, matches: List<DomainMatch>) {
         val db = helper.writableDatabase
         db.beginTransaction()

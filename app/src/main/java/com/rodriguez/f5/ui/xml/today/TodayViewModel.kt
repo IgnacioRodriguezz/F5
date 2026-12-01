@@ -16,11 +16,9 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 class TodayViewModel(application: Application) : AndroidViewModel(application) {
-
     private val repository =
         (application as F5Application).container.footballRepository
 
-    /** Yesterday, today and the next three days, which is what the strip shows. */
     val days: List<Long> = (-1..3).map { offset ->
         FootballRepository.startOfDay(
             System.currentTimeMillis() + offset * FootballRepository.DAY_MILLIS
@@ -69,13 +67,6 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         return UiState.Success(buildItems(matches), fromCache, syncedAt)
     }
 
-    /**
-     * Flattens the matches into the sequence the adapter expects.
-     *
-     * The live match that started earliest is lifted out of its group and
-     * shown as a hero at the top, because it is what a person opens the app
-     * to see. It stays in its competition block too, so the list reads whole.
-     */
     private fun buildItems(matches: List<Match>): List<TodayItem> {
         val items = mutableListOf<TodayItem>()
 
@@ -100,5 +91,4 @@ class TodayViewModel(application: Application) : AndroidViewModel(application) {
         is IOException -> "No se pudo conectar. Revisá tu conexión e intentá de nuevo."
         else -> "No se pudieron cargar los partidos."
     }
-
 }

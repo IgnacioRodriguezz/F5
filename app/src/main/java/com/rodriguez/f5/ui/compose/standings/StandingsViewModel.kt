@@ -15,19 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/** Everything the standings screen needs to draw itself. */
 data class StandingsUi(
     val competition: Competition,
     val groups: List<StandingGroup>
 )
 
-/**
- * AndroidViewModel because the repository needs the application context to
- * reach the database. The state is exposed as StateFlow, which is what the
- * Compose class replaced LiveData with.
- */
 class StandingsViewModel(application: Application) : AndroidViewModel(application) {
-
     private val repository =
         (application as F5Application).container.footballRepository
 
@@ -82,7 +75,6 @@ class StandingsViewModel(application: Application) : AndroidViewModel(applicatio
             UiState.Success(StandingsUi(competition, groups), fromCache, syncedAt)
         }
 
-    /** Technical failures are turned into something a person can act on. */
     private fun messageFor(cause: Throwable): String = when (cause) {
         is IOException -> "No se pudo conectar. Revisá tu conexión e intentá de nuevo."
         else -> "No se pudieron cargar las posiciones."

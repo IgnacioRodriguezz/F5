@@ -11,14 +11,7 @@ import com.rodriguez.f5.data.local.dao.SyncMetaDao
 import com.rodriguez.f5.data.remote.NetworkModule
 import com.rodriguez.f5.data.repository.FootballRepository
 
-/**
- * Manual dependency container.
- *
- * No injection framework: the graph is small enough that wiring it by hand is
- * clearer, and it keeps the project free of annotation processing.
- */
 class AppContainer(context: Context) {
-
     private val databaseHelper = FootballDatabaseHelper.getInstance(context)
 
     private val standingDao = StandingDao(databaseHelper)

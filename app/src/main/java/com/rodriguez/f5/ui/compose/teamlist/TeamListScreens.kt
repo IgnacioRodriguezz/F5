@@ -38,7 +38,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Row shared by the favourites and the search results. */
 @Composable
 fun TeamRow(team: Team, onClick: (Team) -> Unit) {
     Row(
@@ -60,10 +59,7 @@ fun TeamRow(team: Team, onClick: (Team) -> Unit) {
     }
 }
 
-// ---------- Favourites ----------
-
 class FavoritesViewModel(application: Application) : AndroidViewModel(application) {
-
     private val repository = (application as F5Application).container.footballRepository
 
     private val _teams = MutableStateFlow<List<Team>>(emptyList())
@@ -89,10 +85,7 @@ fun FavoritesRoute(viewModel: FavoritesViewModel, onTeamClick: (Team) -> Unit) {
     }
 }
 
-// ---------- Search ----------
-
 class SearchViewModel(application: Application) : AndroidViewModel(application) {
-
     private val teamDao = (application as F5Application).container.teamDao
 
     private val _query = MutableStateFlow("")
@@ -101,14 +94,12 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private val _results = MutableStateFlow<List<Team>>(emptyList())
     val results: StateFlow<List<Team>> = _results.asStateFlow()
 
-    /** Searches what is already cached, so it answers instantly and offline. */
     fun onQueryChange(text: String) {
         _query.value = text
         viewModelScope.launch {
             _results.value = withContext(Dispatchers.IO) { teamDao.search(text) }
         }
     }
-
 }
 
 @Composable

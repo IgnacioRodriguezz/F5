@@ -26,14 +26,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * The states every list screen shares.
- *
- * Having them here means a new screen gets loading, empty, error and offline
- * handling for free, instead of each one improvising its own.
- */
-
-/** Skeleton shaped like the content that is coming, not a bare spinner. */
 @Composable
 fun LoadingSkeleton(rows: Int = 10, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -128,11 +120,6 @@ fun LoadingIndicator(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Banner shown when the data on screen came from the local database.
- *
- * It never blocks the content: stale data is more useful than an error.
- */
 @Composable
 fun OfflineBanner(syncedAtMillis: Long, modifier: Modifier = Modifier) {
     val label = if (syncedAtMillis > 0) {

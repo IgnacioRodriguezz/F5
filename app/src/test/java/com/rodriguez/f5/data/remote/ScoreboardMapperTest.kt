@@ -7,9 +7,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Checks the fixture mapper against a scoreboard captured from the real API. */
 class ScoreboardMapperTest {
-
     private val gson = Gson()
 
     private fun readScoreboard(): ScoreboardResponse {

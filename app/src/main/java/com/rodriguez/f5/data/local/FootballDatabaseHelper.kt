@@ -4,16 +4,8 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-/**
- * Local database, written directly on SQLite as the assignment requires.
- *
- * It stores two different things: a cache of everything downloaded, so the app
- * works without network, and the user's own data, which is only the favourites
- * and must never be dropped by a cache refresh.
- */
 class FootballDatabaseHelper private constructor(context: Context) :
     SQLiteOpenHelper(context.applicationContext, DATABASE_NAME, null, DATABASE_VERSION) {
-
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """
@@ -113,11 +105,6 @@ class FootballDatabaseHelper private constructor(context: Context) :
         db.execSQL("CREATE INDEX idx_player_team ON ${Player.TABLE}(${Player.TEAM_ID})")
     }
 
-    /**
-     * Everything except favourites is a cache that can be rebuilt from the
-     * network, so upgrading drops and recreates it. Favourites are copied
-     * across instead of being lost.
-     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         val savedFavorites = readFavorites(db)
 
@@ -151,12 +138,6 @@ class FootballDatabaseHelper private constructor(context: Context) :
         return result
     }
 
-    /**
-     * Table and column names.
-     *
-     * They live inside the helper so everything about the schema is in one
-     * place and any class can reach them as FootballDatabaseHelper.Team.ID.
-     */
 object Team {
     const val TABLE = "team"
     const val ID = "id"
@@ -234,7 +215,6 @@ object Team {
         @Volatile
         private var instance: FootballDatabaseHelper? = null
 
-        /** A single helper per process: SQLiteOpenHelper is thread safe, several are not. */
         fun getInstance(context: Context): FootballDatabaseHelper =
             instance ?: synchronized(this) {
                 instance ?: FootballDatabaseHelper(context).also { instance = it }

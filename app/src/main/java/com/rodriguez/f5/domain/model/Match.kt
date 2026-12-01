@@ -2,7 +2,6 @@ package com.rodriguez.f5.domain.model
 
 enum class MatchStatus { SCHEDULED, LIVE, FINISHED, POSTPONED }
 
-/** A fixture, played or not. */
 data class Match(
     val id: String,
     val competitionSlug: String,

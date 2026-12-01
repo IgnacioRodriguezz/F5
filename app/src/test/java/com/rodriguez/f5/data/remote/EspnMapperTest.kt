@@ -7,14 +7,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Runs the mapper against responses captured from the real API.
- *
- * The source is undocumented, so these fixtures are the contract: if the
- * remote shape ever changes, these tests are what notices.
- */
 class EspnMapperTest {
-
     private val gson = Gson()
 
     private fun readStandings(fileName: String): StandingsResponse {
@@ -38,7 +31,7 @@ class EspnMapperTest {
         val groups = EspnMapper.toStandingGroups(readStandings("standings_eng1.json"))
 
         assertEquals(1, groups.size)
-        // One table needs no header, so the group carries no name.
+
         assertEquals("", groups.first().name)
         assertEquals(20, groups.first().rows.size)
     }

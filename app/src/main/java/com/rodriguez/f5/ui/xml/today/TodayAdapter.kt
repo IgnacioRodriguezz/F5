@@ -18,18 +18,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * One entry of the list. The screen groups matches by competition, so the
- * adapter has to render two different shapes of row.
- */
 sealed interface TodayItem {
-    /** The live match, lifted out of its group to the top of the screen. */
     data class Hero(val match: Match) : TodayItem
     data class Header(val competitionSlug: String, val name: String, val matchCount: Int) : TodayItem
     data class MatchRow(val match: Match) : TodayItem
 }
 
-/** Loads a crest with Picasso, which both view holders need. */
 private fun loadCrest(url: String?, view: android.widget.ImageView) {
     Picasso.get()
         .load(url?.takeIf { it.isNotBlank() })
@@ -40,20 +34,9 @@ private fun loadCrest(url: String?, view: android.widget.ImageView) {
         .into(view)
 }
 
-/**
- * Adapter of the only screen built with traditional views.
- *
- * [onMatchClick] is a function that takes a match and returns nothing: the
- * behaviour is defined by the fragment, not here, so the adapter only draws.
- *
- * ListAdapter with DiffUtil rather than notifyDataSetChanged: live scores
- * refresh every couple of minutes, and redrawing the whole list would lose
- * the scroll position and flicker.
- */
 class TodayAdapter(
     private val onMatchClick: (Match) -> Unit
 ) : ListAdapter<TodayItem, RecyclerView.ViewHolder>(DIFF) {
-
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is TodayItem.Hero -> TYPE_HERO
         is TodayItem.Header -> TYPE_HEADER
@@ -81,7 +64,6 @@ class TodayAdapter(
         private val binding: ItemTodayHeroBinding,
         private val onMatchClick: (Match) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
-
         fun bind(match: Match) {
             binding.heroStatus.text = match.minute?.let { "EN VIVO · $it’" } ?: "EN VIVO"
             binding.heroHomeName.text = match.home.shortName
@@ -96,7 +78,6 @@ class TodayAdapter(
     class HeaderViewHolder(
         private val binding: ItemTodayHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
-
         fun bind(item: TodayItem.Header) {
             binding.competitionName.text = item.name
             binding.badge.text = item.name.take(1).uppercase()
@@ -108,7 +89,6 @@ class TodayAdapter(
         private val binding: ItemTodayMatchBinding,
         private val onMatchClick: (Match) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
-
         private val kickoffFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
         fun bind(match: Match) {
@@ -135,8 +115,6 @@ class TodayAdapter(
             binding.statusDot.backgroundTintList =
                 ContextCompat.getColorStateList(context, statusColor)
 
-            // A live match is the one thing a person opens the app to find,
-            // so it gets both a tinted row and a bar down its left edge.
             binding.liveBar.isVisible = match.isLive
             binding.row.setBackgroundColor(
                 ContextCompat.getColor(
@@ -150,12 +128,10 @@ class TodayAdapter(
 
             binding.root.setOnClickListener { onMatchClick(match) }
         }
-
     }
 
     private companion object {
         val DIFF = object : DiffUtil.ItemCallback<TodayItem>() {
-
             override fun areItemsTheSame(old: TodayItem, new: TodayItem): Boolean = when {
                 old is TodayItem.Hero && new is TodayItem.Hero -> old.match.id == new.match.id
                 old is TodayItem.Header && new is TodayItem.Header ->
@@ -165,14 +141,11 @@ class TodayAdapter(
                 else -> false
             }
 
-            // Data classes compare by value, so a changed score redraws only
-            // that row and a refresh that changed nothing redraws nothing.
             override fun areContentsTheSame(old: TodayItem, new: TodayItem): Boolean = old == new
         }
 
         const val TYPE_HERO = 0
         const val TYPE_HEADER = 1
         const val TYPE_MATCH = 2
-
     }
 }

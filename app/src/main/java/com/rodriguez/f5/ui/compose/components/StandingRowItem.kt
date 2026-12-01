@@ -27,7 +27,6 @@ import com.rodriguez.f5.domain.model.Team
 import com.rodriguez.f5.domain.model.ZoneKind
 import com.rodriguez.f5.ui.theme.F5Theme
 
-/** Numeric cell of fixed width, so every column lines up down the table. */
 @Composable
 private fun StatCell(
     value: String,
@@ -44,14 +43,6 @@ private fun StatCell(
     )
 }
 
-/**
- * One line of a league table.
- *
- * Stateless by design: it receives the row, the zone it belongs to and a
- * click callback, and owns no state of its own. That is what makes it
- * previewable and reusable in the competition table, in favourites and in
- * the small table shown inside a team's detail.
- */
 @Composable
 fun StandingRowItem(
     row: StandingRow,
@@ -97,7 +88,6 @@ fun StandingRowItem(
 private fun formatDifference(difference: Int): String =
     if (difference > 0) "+$difference" else difference.toString()
 
-/** Column headers, kept next to the row so both stay in step. */
 @Composable
 fun StandingHeaderRow(modifier: Modifier = Modifier) {
     Row(

@@ -6,9 +6,7 @@ import com.rodriguez.f5.data.local.FootballDatabaseHelper.Player
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 import com.rodriguez.f5.domain.model.Player as DomainPlayer
 
-/** Reads and writes squads. */
 class PlayerDao(private val helper: FootballDatabaseHelper) {
-
     fun replaceForTeam(teamId: String, players: List<DomainPlayer>) {
         val db = helper.writableDatabase
         db.beginTransaction()

@@ -4,9 +4,7 @@ import com.rodriguez.f5.data.local.FootballDatabaseHelper.Team
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 import com.rodriguez.f5.domain.model.Team as DomainTeam
 
-/** Reads teams already cached, which is what the search screen looks through. */
 class TeamDao(private val helper: FootballDatabaseHelper) {
-
     fun search(query: String, limit: Int = 50): List<DomainTeam> {
         if (query.isBlank()) return emptyList()
         val result = mutableListOf<DomainTeam>()

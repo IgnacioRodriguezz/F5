@@ -16,7 +16,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.rodriguez.f5.R
 import com.squareup.picasso.Picasso
 
-/** The four sizes a crest is drawn at across the app. */
 enum class CrestSize(val dp: Dp) {
     TINY(16.dp),
     SMALL(24.dp),
@@ -24,23 +23,12 @@ enum class CrestSize(val dp: Dp) {
     LARGE(72.dp)
 }
 
-/**
- * Team badge.
- *
- * The assignment requires Picasso, which is a View based library with no
- * Compose API, so the image is loaded into a plain [ImageView] wrapped in
- * [AndroidView]. That is the interoperability bridge Compose provides for
- * reusing existing views, and it is why this component exists instead of a
- * direct call to an image composable.
- */
 @Composable
 fun TeamCrest(
     url: String?,
     size: CrestSize,
     modifier: Modifier = Modifier
 ) {
-    // Crests carry their own colours, so they sit on a neutral white plate:
-    // a dark outlined badge would disappear against the dark background.
     Box(
         modifier = modifier
             .size(size.dp)

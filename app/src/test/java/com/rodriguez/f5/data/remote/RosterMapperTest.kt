@@ -6,15 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/**
- * Guards the squad parser against the shapes ESPN actually uses.
- *
- * The photograph field arrives as an object for some players and as a plain
- * string for others. Reading it as an object made every team that contained
- * one such player fail to load, so both forms are covered here.
- */
 class RosterMapperTest {
-
     private val gson = Gson()
 
     private fun parse(json: String): TeamDetailResponse =

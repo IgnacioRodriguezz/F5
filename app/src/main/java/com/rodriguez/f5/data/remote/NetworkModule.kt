@@ -7,14 +7,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-/**
- * Builds the single Retrofit client of the app.
- *
- * Singleton: creating a client per call would open a new connection pool and
- * a new thread pool every time.
- */
 object NetworkModule {
-
     val apiService: EspnApiService by lazy {
         Retrofit.Builder()
             .baseUrl(EspnApiService.BASE_URL)

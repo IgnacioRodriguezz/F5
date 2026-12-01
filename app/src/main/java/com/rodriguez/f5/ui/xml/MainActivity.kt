@@ -7,14 +7,7 @@ import androidx.fragment.app.commit
 import com.rodriguez.f5.R
 import com.rodriguez.f5.databinding.ActivityMainBinding
 
-/**
- * Single activity of the app.
- *
- * Hosts the four bottom navigation tabs as fragments: one built with XML
- * views and three hosting Compose content.
- */
 class MainActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {

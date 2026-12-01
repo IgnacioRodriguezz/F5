@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/** A squad split into the four usual lines. */
 data class SquadSection(val group: PositionGroup, val players: List<Player>)
 
 data class TeamDetailUi(
@@ -25,7 +24,6 @@ data class TeamDetailUi(
 )
 
 class TeamDetailViewModel(application: Application) : AndroidViewModel(application) {
-
     private val repository =
         (application as F5Application).container.footballRepository
 
@@ -35,7 +33,6 @@ class TeamDetailViewModel(application: Application) : AndroidViewModel(applicati
     private var competitionSlug: String = ""
     private var team: Team? = null
 
-    /** Called once by the screen, since the team is chosen by the user. */
     fun start(competitionSlug: String, team: Team) {
         if (this.team?.id == team.id) return
         this.competitionSlug = competitionSlug

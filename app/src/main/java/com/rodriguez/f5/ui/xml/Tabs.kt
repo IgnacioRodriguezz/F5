@@ -20,18 +20,6 @@ import com.rodriguez.f5.ui.compose.teamlist.FavoritesViewModel
 import com.rodriguez.f5.ui.compose.teamlist.SearchRoute
 import com.rodriguez.f5.ui.compose.teamlist.SearchViewModel
 
-/**
- * The Compose destinations of the bottom navigation bar.
- *
- * Today is built with XML views and a RecyclerView and lives in its own
- * package; these three host Compose.
- */
-
-/**
- * Shows a list and, when a team is tapped, its detail.
- *
- * Three tabs need the same behaviour, so the switch lives here once.
- */
 @Composable
 private fun WithTeamDetail(
     slug: String = CompetitionCatalog.default.slug,
@@ -50,7 +38,6 @@ private fun WithTeamDetail(
 }
 
 class CompetitionsFragment : ComposeFragment() {
-
     private val viewModel: StandingsViewModel by viewModels()
 
     @Composable
@@ -63,12 +50,10 @@ class CompetitionsFragment : ComposeFragment() {
 }
 
 class FavoritesFragment : ComposeFragment() {
-
     private val viewModel: FavoritesViewModel by viewModels()
 
     @Composable
     override fun Content() {
-        // Refreshed on entry so a team starred in the detail shows up here.
         LaunchedEffect(Unit) { viewModel.refresh() }
         WithTeamDetail { onTeamClick ->
             FavoritesRoute(viewModel = viewModel, onTeamClick = onTeamClick)
@@ -77,7 +62,6 @@ class FavoritesFragment : ComposeFragment() {
 }
 
 class SearchFragment : ComposeFragment() {
-
     private val viewModel: SearchViewModel by viewModels()
 
     @Composable
