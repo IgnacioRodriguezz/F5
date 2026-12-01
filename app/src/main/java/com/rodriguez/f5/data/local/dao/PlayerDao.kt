@@ -2,7 +2,7 @@ package com.rodriguez.f5.data.local.dao
 
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
-import com.rodriguez.f5.data.local.FootballContract.Player
+import com.rodriguez.f5.data.local.FootballDatabaseHelper.Player
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 import com.rodriguez.f5.domain.model.Player as DomainPlayer
 

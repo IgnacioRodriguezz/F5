@@ -2,8 +2,8 @@ package com.rodriguez.f5.data.local.dao
 
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
-import com.rodriguez.f5.data.local.FootballContract.Match
-import com.rodriguez.f5.data.local.FootballContract.Team
+import com.rodriguez.f5.data.local.FootballDatabaseHelper.Match
+import com.rodriguez.f5.data.local.FootballDatabaseHelper.Team
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 import com.rodriguez.f5.domain.model.MatchStatus
 import com.rodriguez.f5.domain.model.Team as DomainTeam

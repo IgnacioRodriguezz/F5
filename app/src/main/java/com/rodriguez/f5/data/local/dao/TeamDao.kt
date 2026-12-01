@@ -1,6 +1,6 @@
 package com.rodriguez.f5.data.local.dao
 
-import com.rodriguez.f5.data.local.FootballContract.Team
+import com.rodriguez.f5.data.local.FootballDatabaseHelper.Team
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 import com.rodriguez.f5.domain.model.Team as DomainTeam
 

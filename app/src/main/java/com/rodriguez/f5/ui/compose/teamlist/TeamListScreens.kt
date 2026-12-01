@@ -20,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import android.app.Application
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.local.dao.TeamDao
 import com.rodriguez.f5.data.repository.FootballRepository
 import com.rodriguez.f5.domain.model.Team
@@ -31,9 +34,6 @@ import com.rodriguez.f5.ui.compose.components.CrestSize
 import com.rodriguez.f5.ui.compose.components.EmptyState
 import com.rodriguez.f5.ui.compose.components.TeamCrest
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -61,25 +61,21 @@ fun TeamRow(team: Team, onClick: (Team) -> Unit) {
 
 // ---------- Favourites ----------
 
-class FavoritesViewModel(private val repository: FootballRepository) : ViewModel() {
+class FavoritesViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _teams = MutableStateFlow<List<Team>>(emptyList())
-    val teams: StateFlow<List<Team>> = _teams.asStateFlow()
+    private val repository = (application as F5Application).container.footballRepository
+
+    private val _teams = MutableLiveData<List<Team>>(emptyList())
+    val teams: LiveData<List<Team>> = _teams
 
     fun refresh() {
         viewModelScope.launch { _teams.value = repository.getFavoriteTeams() }
-    }
-
-    class Factory(private val repository: FootballRepository) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            FavoritesViewModel(repository) as T
     }
 }
 
 @Composable
 fun FavoritesRoute(viewModel: FavoritesViewModel, onTeamClick: (Team) -> Unit) {
-    val teams by viewModel.teams.collectAsStateWithLifecycle()
+    val teams by viewModel.teams.observeAsState(emptyList())
 
     if (teams.isEmpty()) {
         EmptyState(
@@ -94,13 +90,15 @@ fun FavoritesRoute(viewModel: FavoritesViewModel, onTeamClick: (Team) -> Unit) {
 
 // ---------- Search ----------
 
-class SearchViewModel(private val teamDao: TeamDao) : ViewModel() {
+class SearchViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _query = MutableStateFlow("")
-    val query: StateFlow<String> = _query.asStateFlow()
+    private val teamDao = (application as F5Application).container.teamDao
 
-    private val _results = MutableStateFlow<List<Team>>(emptyList())
-    val results: StateFlow<List<Team>> = _results.asStateFlow()
+    private val _query = MutableLiveData("")
+    val query: LiveData<String> = _query
+
+    private val _results = MutableLiveData<List<Team>>(emptyList())
+    val results: LiveData<List<Team>> = _results
 
     /** Searches what is already cached, so it answers instantly and offline. */
     fun onQueryChange(text: String) {
@@ -110,16 +108,12 @@ class SearchViewModel(private val teamDao: TeamDao) : ViewModel() {
         }
     }
 
-    class Factory(private val teamDao: TeamDao) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = SearchViewModel(teamDao) as T
-    }
 }
 
 @Composable
 fun SearchRoute(viewModel: SearchViewModel, onTeamClick: (Team) -> Unit) {
-    val query by viewModel.query.collectAsStateWithLifecycle()
-    val results by viewModel.results.collectAsStateWithLifecycle()
+    val query by viewModel.query.observeAsState("")
+    val results by viewModel.results.observeAsState(emptyList())
 
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(

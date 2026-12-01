@@ -1,22 +1,23 @@
 package com.rodriguez.f5.ui.xml.today
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.repository.FootballRepository
 import com.rodriguez.f5.data.repository.RepositoryResult
 import com.rodriguez.f5.domain.catalog.CompetitionCatalog
 import com.rodriguez.f5.domain.model.Match
 import com.rodriguez.f5.ui.common.UiState
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-class TodayViewModel(
-    private val repository: FootballRepository
-) : ViewModel() {
+class TodayViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository =
+        (application as F5Application).container.footballRepository
 
     /** Yesterday, today and the next three days, which is what the strip shows. */
     val days: List<Long> = (-1..3).map { offset ->
@@ -25,11 +26,11 @@ class TodayViewModel(
         )
     }
 
-    private val _selectedDay = MutableStateFlow(FootballRepository.startOfDay(System.currentTimeMillis()))
-    val selectedDay: StateFlow<Long> = _selectedDay.asStateFlow()
+    private val _selectedDay = MutableLiveData(FootballRepository.startOfDay(System.currentTimeMillis()))
+    val selectedDay: LiveData<Long> = _selectedDay
 
-    private val _state = MutableStateFlow<UiState<List<TodayItem>>>(UiState.Loading)
-    val state: StateFlow<UiState<List<TodayItem>>> = _state.asStateFlow()
+    private val _state = MutableLiveData<UiState<List<TodayItem>>>(UiState.Loading)
+    val state: LiveData<UiState<List<TodayItem>>> = _state
 
     init {
         load()
@@ -44,7 +45,7 @@ class TodayViewModel(
     fun retry() = load(forceRefresh = true)
 
     private fun load(forceRefresh: Boolean = false) {
-        val day = _selectedDay.value
+        val day = _selectedDay.value ?: return
         _state.value = UiState.Loading
         viewModelScope.launch {
             when (val result = repository.getMatchesForDay(day, forceRefresh)) {
@@ -99,13 +100,4 @@ class TodayViewModel(
         else -> "No se pudieron cargar los partidos."
     }
 
-    class Factory(private val repository: FootballRepository) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(TodayViewModel::class.java)) {
-                "Unknown ViewModel: ${modelClass.name}"
-            }
-            return TodayViewModel(repository) as T
-        }
-    }
 }

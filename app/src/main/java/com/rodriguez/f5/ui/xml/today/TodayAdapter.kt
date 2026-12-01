@@ -4,8 +4,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.rodriguez.f5.R
 import com.rodriguez.f5.databinding.ItemTodayHeaderBinding
@@ -43,15 +41,23 @@ private fun loadCrest(url: String?, view: android.widget.ImageView) {
 /**
  * Adapter of the only screen built with traditional views.
  *
- * It uses [ListAdapter] with a [DiffUtil] callback instead of calling
- * notifyDataSetChanged: with live scores refreshing every couple of minutes,
- * redrawing the whole list would lose the scroll position and flicker.
+ * [onMatchClick] is a function that takes a match and returns nothing: the
+ * behaviour is defined by the fragment, not here, so the adapter only draws.
  */
 class TodayAdapter(
+    private var items: List<TodayItem>,
     private val onMatchClick: (Match) -> Unit
-) : ListAdapter<TodayItem, RecyclerView.ViewHolder>(DIFF) {
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    override fun getItemViewType(position: Int): Int = when (getItem(position)) {
+    /** Replaces the list and repaints it. */
+    fun updateData(newItems: List<TodayItem>) {
+        items = newItems
+        notifyDataSetChanged()
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    override fun getItemViewType(position: Int): Int = when (items[position]) {
         is TodayItem.Hero -> TYPE_HERO
         is TodayItem.Header -> TYPE_HEADER
         is TodayItem.MatchRow -> TYPE_MATCH
@@ -67,7 +73,7 @@ class TodayAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val item = getItem(position)) {
+        when (val item = items[position]) {
             is TodayItem.Hero -> (holder as HeroViewHolder).bind(item.match)
             is TodayItem.Header -> (holder as HeaderViewHolder).bind(item)
             is TodayItem.MatchRow -> (holder as MatchViewHolder).bind(item.match)
@@ -155,20 +161,5 @@ class TodayAdapter(
         const val TYPE_HEADER = 1
         const val TYPE_MATCH = 2
 
-        val DIFF = object : DiffUtil.ItemCallback<TodayItem>() {
-
-            override fun areItemsTheSame(old: TodayItem, new: TodayItem): Boolean = when {
-                old is TodayItem.Hero && new is TodayItem.Hero -> old.match.id == new.match.id
-                old is TodayItem.Header && new is TodayItem.Header ->
-                    old.competitionSlug == new.competitionSlug
-                old is TodayItem.MatchRow && new is TodayItem.MatchRow ->
-                    old.match.id == new.match.id
-                else -> false
-            }
-
-            // Data classes compare by value, so a changed score redraws only
-            // that row and a refresh that changed nothing redraws nothing.
-            override fun areContentsTheSame(old: TodayItem, new: TodayItem): Boolean = old == new
-        }
     }
 }

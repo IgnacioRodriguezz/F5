@@ -1,17 +1,16 @@
 package com.rodriguez.f5.ui.compose.team
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.rodriguez.f5.data.repository.FootballRepository
+import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.repository.RepositoryResult
 import com.rodriguez.f5.domain.model.Player
 import com.rodriguez.f5.domain.model.PositionGroup
 import com.rodriguez.f5.domain.model.Team
 import com.rodriguez.f5.ui.common.UiState
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -24,52 +23,60 @@ data class TeamDetailUi(
     val isFavorite: Boolean
 )
 
-class TeamDetailViewModel(
-    private val repository: FootballRepository,
-    private val competitionSlug: String,
-    private val team: Team
-) : ViewModel() {
+class TeamDetailViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _state = MutableStateFlow<UiState<TeamDetailUi>>(UiState.Loading)
-    val state: StateFlow<UiState<TeamDetailUi>> = _state.asStateFlow()
+    private val repository =
+        (application as F5Application).container.footballRepository
 
-    init {
-        load()
+    private val _state = MutableLiveData<UiState<TeamDetailUi>>(UiState.Loading)
+    val state: LiveData<UiState<TeamDetailUi>> = _state
+
+    private var competitionSlug: String = ""
+    private var team: Team? = null
+
+    /** Called once by the screen, since the team is chosen by the user. */
+    fun start(competitionSlug: String, team: Team) {
+        if (this.team?.id == team.id) return
+        this.competitionSlug = competitionSlug
+        this.team = team
+        loadSquad()
     }
 
-    fun retry() = load()
+    fun retry() = loadSquad()
 
     fun toggleFavorite() {
+        val current = team ?: return
         viewModelScope.launch {
-            val nowFavorite = repository.toggleFavorite(team.id)
-            val current = _state.value
-            if (current is UiState.Success) {
-                _state.value = current.copy(data = current.data.copy(isFavorite = nowFavorite))
+            val nowFavorite = repository.toggleFavorite(current.id)
+            val shown = _state.value
+            if (shown is UiState.Success) {
+                _state.value = shown.copy(data = shown.data.copy(isFavorite = nowFavorite))
             }
         }
     }
 
-    private fun load() {
+    private fun loadSquad() {
+        val current = team ?: return
         _state.value = UiState.Loading
+
         viewModelScope.launch {
-            val favorite = repository.isFavorite(team.id)
-            when (val result = repository.getSquad(competitionSlug, team.id)) {
-                is RepositoryResult.Fresh -> _state.value = toState(result.data, favorite, false, 0L)
+            val favorite = repository.isFavorite(current.id)
+            when (val result = repository.getSquad(competitionSlug, current.id)) {
+                is RepositoryResult.Fresh -> _state.value = toState(current, result.data, favorite, false, 0L)
                 is RepositoryResult.Cached ->
-                    _state.value = toState(result.data, favorite, true, result.syncedAtMillis)
+                    _state.value = toState(current, result.data, favorite, true, result.syncedAtMillis)
                 is RepositoryResult.Failed -> _state.value = UiState.Error(messageFor(result.cause))
             }
         }
     }
 
     private fun toState(
+        team: Team,
         players: List<Player>,
         favorite: Boolean,
         fromCache: Boolean,
         syncedAt: Long
     ): UiState<TeamDetailUi> {
-        // Keeping the enum order puts goalkeepers first and the rest in the
-        // order a team sheet is usually read.
         val sections = PositionGroup.entries.mapNotNull { group ->
             val ofGroup = players.filter { PositionGroup.fromAbbreviation(it.position) == group }
             if (ofGroup.isEmpty()) null else SquadSection(group, ofGroup)
@@ -80,19 +87,5 @@ class TeamDetailViewModel(
     private fun messageFor(cause: Throwable): String = when (cause) {
         is IOException -> "No se pudo conectar. Revisá tu conexión e intentá de nuevo."
         else -> "No se pudo cargar el plantel."
-    }
-
-    class Factory(
-        private val repository: FootballRepository,
-        private val competitionSlug: String,
-        private val team: Team
-    ) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(TeamDetailViewModel::class.java)) {
-                "Unknown ViewModel: ${modelClass.name}"
-            }
-            return TeamDetailViewModel(repository, competitionSlug, team) as T
-        }
     }
 }

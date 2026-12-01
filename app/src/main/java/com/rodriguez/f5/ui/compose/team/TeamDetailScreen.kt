@@ -34,10 +34,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.livedata.observeAsState
 import com.rodriguez.f5.domain.model.Player
 import com.rodriguez.f5.domain.model.PositionGroup
 import com.rodriguez.f5.domain.model.Team
@@ -55,12 +56,21 @@ fun TeamDetailRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state by viewModel.state.observeAsState(UiState.Loading)
+    val context = LocalContext.current
 
     TeamDetailScreen(
         state = state,
         onBack = onBack,
-        onToggleFavorite = viewModel::toggleFavorite,
+        onToggleFavorite = {
+            val wasFavorite = (state as? UiState.Success)?.data?.isFavorite == true
+            viewModel.toggleFavorite()
+            android.widget.Toast.makeText(
+                context,
+                if (wasFavorite) "Equipo quitado de favoritos" else "Equipo guardado en favoritos",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        },
         onRetry = viewModel::retry,
         modifier = modifier
     )

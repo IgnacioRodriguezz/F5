@@ -7,16 +7,11 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.R
 import com.rodriguez.f5.databinding.FragmentTodayBinding
 import com.rodriguez.f5.databinding.ItemDayBinding
 import com.rodriguez.f5.ui.common.UiState
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,11 +29,7 @@ class TodayFragment : Fragment() {
     private var _binding: FragmentTodayBinding? = null
     private val binding get() = checkNotNull(_binding)
 
-    private val viewModel: TodayViewModel by viewModels {
-        TodayViewModel.Factory(
-            (requireActivity().application as F5Application).container.footballRepository
-        )
-    }
+    private val viewModel: TodayViewModel by viewModels()
 
     private lateinit var adapter: TodayAdapter
 
@@ -54,7 +45,7 @@ class TodayFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = TodayAdapter(onMatchClick = { /* match detail comes next */ })
+        adapter = TodayAdapter(emptyList()) { /* match detail comes next */ }
         binding.matchList.layoutManager = LinearLayoutManager(requireContext())
         binding.matchList.adapter = adapter
 
@@ -62,19 +53,10 @@ class TodayFragment : Fragment() {
 
         binding.retryButton.setOnClickListener { viewModel.retry() }
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.selectedDay.collect(::renderSelectedDay)
-            }
-        }
-
-        // repeatOnLifecycle stops collecting while the tab is not visible,
-        // which is the View equivalent of collectAsStateWithLifecycle.
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.state.collect(::render)
-            }
-        }
+        // observe ties the subscription to the fragment view lifecycle, so it
+        // stops delivering while the tab is not visible.
+        viewModel.selectedDay.observe(viewLifecycleOwner, ::renderSelectedDay)
+        viewModel.state.observe(viewLifecycleOwner, ::render)
     }
 
     private fun render(state: UiState<List<TodayItem>>) {
@@ -87,7 +69,7 @@ class TodayFragment : Fragment() {
             is UiState.Success -> {
                 binding.stateMessage.isVisible = false
                 binding.matchList.isVisible = true
-                adapter.submitList(state.data)
+                adapter.updateData(state.data)
             }
         }
     }

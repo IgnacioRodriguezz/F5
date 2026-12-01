@@ -2,7 +2,7 @@ package com.rodriguez.f5.data.local.dao
 
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
-import com.rodriguez.f5.data.local.FootballContract.SyncMeta
+import com.rodriguez.f5.data.local.FootballDatabaseHelper.SyncMeta
 import com.rodriguez.f5.data.local.FootballDatabaseHelper
 
 /**

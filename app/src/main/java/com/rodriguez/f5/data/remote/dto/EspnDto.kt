@@ -18,10 +18,7 @@ data class TeamsResponse(@SerializedName("sports") val sports: List<SportDto>?)
 
 data class SportDto(@SerializedName("leagues") val leagues: List<LeagueDto>?)
 
-data class LeagueDto(
-    @SerializedName("name") val name: String?,
-    @SerializedName("teams") val teams: List<TeamWrapperDto>?
-)
+data class LeagueDto(@SerializedName("teams") val teams: List<TeamWrapperDto>?)
 
 data class TeamWrapperDto(@SerializedName("team") val team: TeamDto?)
 
@@ -40,10 +37,7 @@ data class LogoDto(@SerializedName("href") val href: String?)
 
 // ---- /standings ----
 
-data class StandingsResponse(
-    @SerializedName("name") val name: String?,
-    @SerializedName("children") val children: List<StandingsGroupDto>?
-)
+data class StandingsResponse(@SerializedName("children") val children: List<StandingsGroupDto>?)
 
 data class StandingsGroupDto(
     @SerializedName("name") val name: String?,
@@ -77,7 +71,6 @@ data class EventDto(
 
 data class StatusDto(
     @SerializedName("clock") val clock: Double?,
-    @SerializedName("displayClock") val displayClock: String?,
     @SerializedName("type") val type: StatusTypeDto?
 )
 
@@ -101,13 +94,7 @@ data class CompetitorDto(
 
 data class TeamDetailResponse(@SerializedName("team") val team: TeamDetailDto?)
 
-data class TeamDetailDto(
-    @SerializedName("id") val id: String?,
-    @SerializedName("displayName") val displayName: String?,
-    @SerializedName("shortDisplayName") val shortDisplayName: String?,
-    @SerializedName("logos") val logos: List<LogoDto>?,
-    @SerializedName("athletes") val athletes: List<AthleteDto>?
-)
+data class TeamDetailDto(@SerializedName("athletes") val athletes: List<AthleteDto>?)
 
 data class AthleteDto(
     @SerializedName("id") val id: String?,
@@ -122,9 +109,6 @@ data class AthleteDto(
     @SerializedName("headshot") val headshot: JsonElement?
 )
 
-data class PositionDto(
-    @SerializedName("abbreviation") val abbreviation: String?,
-    @SerializedName("displayName") val displayName: String?
-)
+data class PositionDto(@SerializedName("abbreviation") val abbreviation: String?)
 
 

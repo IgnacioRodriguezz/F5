@@ -1,17 +1,16 @@
 package com.rodriguez.f5.ui.compose.standings
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.rodriguez.f5.data.repository.FootballRepository
+import com.rodriguez.f5.F5Application
 import com.rodriguez.f5.data.repository.RepositoryResult
 import com.rodriguez.f5.domain.catalog.CompetitionCatalog
 import com.rodriguez.f5.domain.model.Competition
 import com.rodriguez.f5.domain.model.StandingGroup
 import com.rodriguez.f5.ui.common.UiState
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -21,46 +20,49 @@ data class StandingsUi(
     val groups: List<StandingGroup>
 )
 
-class StandingsViewModel(
-    private val repository: FootballRepository
-) : ViewModel() {
+/**
+ * AndroidViewModel because the repository needs the application context to
+ * reach the database: ViewModel(application) -> Repository(context) -> Helper.
+ */
+class StandingsViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _competition = MutableStateFlow(CompetitionCatalog.default)
-    val competition: StateFlow<Competition> = _competition.asStateFlow()
+    private val repository =
+        (application as F5Application).container.footballRepository
 
-    private val _state = MutableStateFlow<UiState<StandingsUi>>(UiState.Loading)
-    val state: StateFlow<UiState<StandingsUi>> = _state.asStateFlow()
+    private val _competition = MutableLiveData(CompetitionCatalog.default)
+    val competition: LiveData<Competition> = _competition
+
+    private val _state = MutableLiveData<UiState<StandingsUi>>(UiState.Loading)
+    val state: LiveData<UiState<StandingsUi>> = _state
 
     init {
-        load()
+        loadStandings()
     }
 
     fun selectCompetition(competition: Competition) {
-        if (competition.slug == _competition.value.slug) return
+        if (competition.slug == _competition.value?.slug) return
         _competition.value = competition
-        load()
+        loadStandings()
     }
 
-    fun retry() = load(forceRefresh = true)
+    fun retry() = loadStandings(forceRefresh = true)
 
-    fun refresh() = load(forceRefresh = true)
-
-    private fun load(forceRefresh: Boolean = false) {
-        val current = _competition.value
+    private fun loadStandings(forceRefresh: Boolean = false) {
+        val current = _competition.value ?: CompetitionCatalog.default
         _state.value = UiState.Loading
 
         viewModelScope.launch {
             if (!current.hasStandings) {
                 _state.value = UiState.Empty(
-                    "${current.name} se juega por eliminación directa, así que no tiene tabla de posiciones."
+                    current.name + " se juega por eliminación directa, así que no tiene tabla de posiciones."
                 )
                 return@launch
             }
 
             when (val result = repository.getStandings(current.slug, forceRefresh)) {
                 is RepositoryResult.Fresh -> _state.value = toState(current, result.data, false, 0L)
-                is RepositoryResult.Cached -> _state.value =
-                    toState(current, result.data, true, result.syncedAtMillis)
+                is RepositoryResult.Cached ->
+                    _state.value = toState(current, result.data, true, result.syncedAtMillis)
                 is RepositoryResult.Failed -> _state.value = UiState.Error(messageFor(result.cause))
             }
         }
@@ -73,7 +75,7 @@ class StandingsViewModel(
         syncedAt: Long
     ): UiState<StandingsUi> =
         if (groups.isEmpty()) {
-            UiState.Empty("Todavía no hay posiciones publicadas para ${competition.name}.")
+            UiState.Empty("Todavía no hay posiciones publicadas para " + competition.name + ".")
         } else {
             UiState.Success(StandingsUi(competition, groups), fromCache, syncedAt)
         }
@@ -82,19 +84,5 @@ class StandingsViewModel(
     private fun messageFor(cause: Throwable): String = when (cause) {
         is IOException -> "No se pudo conectar. Revisá tu conexión e intentá de nuevo."
         else -> "No se pudieron cargar las posiciones."
-    }
-
-    /**
-     * Supplies the repository to the ViewModel without a dependency injection
-     * framework, which is the Factory the platform expects.
-     */
-    class Factory(private val repository: FootballRepository) : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            require(modelClass.isAssignableFrom(StandingsViewModel::class.java)) {
-                "Unknown ViewModel: ${modelClass.name}"
-            }
-            return StandingsViewModel(repository) as T
-        }
     }
 }

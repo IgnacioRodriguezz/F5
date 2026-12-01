@@ -3,11 +3,11 @@ package com.rodriguez.f5.ui.xml
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rodriguez.f5.domain.catalog.CompetitionCatalog
 import com.rodriguez.f5.domain.model.Team
@@ -33,7 +33,7 @@ import com.rodriguez.f5.ui.compose.teamlist.SearchViewModel
  * Three tabs need the same behaviour, so the switch lives here once.
  */
 @Composable
-private fun ComposeFragment.WithTeamDetail(
+private fun WithTeamDetail(
     slug: String = CompetitionCatalog.default.slug,
     list: @Composable ((Team) -> Unit) -> Unit
 ) {
@@ -43,27 +43,19 @@ private fun ComposeFragment.WithTeamDetail(
     if (team == null) {
         list { selected = it }
     } else {
-        val detail: TeamDetailViewModel = viewModel(
-            key = team.id,
-            factory = TeamDetailViewModel.Factory(
-                repository = container.footballRepository,
-                competitionSlug = slug,
-                team = team
-            )
-        )
+        val detail: TeamDetailViewModel = viewModel(key = team.id)
+        LaunchedEffect(team.id) { detail.start(slug, team) }
         TeamDetailRoute(viewModel = detail, onBack = { selected = null })
     }
 }
 
 class CompetitionsFragment : ComposeFragment() {
 
-    private val viewModel: StandingsViewModel by viewModels {
-        StandingsViewModel.Factory(container.footballRepository)
-    }
+    private val viewModel: StandingsViewModel by viewModels()
 
     @Composable
     override fun Content() {
-        val competition by viewModel.competition.collectAsStateWithLifecycle()
+        val competition by viewModel.competition.observeAsState(CompetitionCatalog.default)
         WithTeamDetail(slug = competition.slug) { onTeamClick ->
             StandingsRoute(viewModel = viewModel, onTeamClick = onTeamClick)
         }
@@ -72,9 +64,7 @@ class CompetitionsFragment : ComposeFragment() {
 
 class FavoritesFragment : ComposeFragment() {
 
-    private val viewModel: FavoritesViewModel by viewModels {
-        FavoritesViewModel.Factory(container.footballRepository)
-    }
+    private val viewModel: FavoritesViewModel by viewModels()
 
     @Composable
     override fun Content() {
@@ -88,9 +78,7 @@ class FavoritesFragment : ComposeFragment() {
 
 class SearchFragment : ComposeFragment() {
 
-    private val viewModel: SearchViewModel by viewModels {
-        SearchViewModel.Factory(container.teamDao)
-    }
+    private val viewModel: SearchViewModel by viewModels()
 
     @Composable
     override fun Content() {
